@@ -100,13 +100,22 @@
 
 			// Animation
 			const clock = new THREE.Clock();
+			// The mouse sets a gentle rotation *speed* (eased), not the angle,
+			// so the stars never whip around or speed up the longer the page is open.
+			const BASE_SPEED = -0.05;   // rad/s idle drift
+			const MOUSE_SPEED = 0.12;   // rad/s at the edge of the screen
+			let velX = 0, velY = BASE_SPEED;
 			const tick = () => {
-				const elapsedTime = clock.getElapsedTime();
-				particlesMesh.rotation.y = -0.1 * elapsedTime;
-				if (mouseX !== 0 || mouseY !== 0) {
-					particlesMesh.rotation.y = mouseX * (elapsedTime * 0.0005);
-					particlesMesh.rotation.x = mouseY * (elapsedTime * 0.0005);
-				}
+				const dt = Math.min(clock.getDelta(), 0.1);
+				const nx = mouseX / (window.innerWidth / 2);   // -1..1
+				const ny = mouseY / (window.innerHeight / 2);  // -1..1
+				const targetVelY = BASE_SPEED + nx * MOUSE_SPEED;
+				const targetVelX = ny * MOUSE_SPEED;
+				const ease = Math.min(1, dt * 1.5);
+				velY += (targetVelY - velY) * ease;
+				velX += (targetVelX - velX) * ease;
+				particlesMesh.rotation.y += velY * dt;
+				particlesMesh.rotation.x += velX * dt;
 				renderer.render(scene, camera);
 				window.requestAnimationFrame(tick);
 			};
