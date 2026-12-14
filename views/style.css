@@ -107,6 +107,13 @@ body{
     transition: color 0.5s ease;
 }
 
+/* Resume download: an emoji, sized to match the 2x Font Awesome icons above it */
+.sidebar .resume-link{
+    font-size: 26px;
+    line-height: 1;
+    display: inline-block;
+}
+
 .sidebar ul{
     padding: 0;
     margin-top: 10px;
