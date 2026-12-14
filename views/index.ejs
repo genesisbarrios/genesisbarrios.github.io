@@ -128,7 +128,7 @@
 
 		//typewriter
 			var i =0;
-			var aboutText = " cd genesisbarrios/About\r\ngenesisbarrios:~$ cat about.txt";
+			var aboutText = " cd genesisbarrios/About\ngenesisbarrios:~/About$ cat about.txt";
 			//var aboutText2 = "\r\nHello! My name is Genesis Barrios.\r\nI'm a Software Engineer based in Miami, Florida. 🌴 \r\nI got my Bachelor's of Science in Computer Science in Spring of 2020 from Florida International University.\r\nI am currently working as an Associate Software Engineer where I build and support applications in the Azure cloud.\r\nI'm a Full Stack Engineer having worked with various technologies including Javascript, JQuery, Angular, React,\r\n Node.js, MongoDB, Firebase, SQL, MySQL, MicrosoftSQL, Tomcat, Java, C#, .NET, Swift, Web GL(Babylon.js, one.js), and Python. I'm\r\n currently dedicating my free time to learning and building with Web3 technologies like Soldiity and Web3.js. I love building creative solutions for myself and others, and I offer support through <a href='https://www.enigmasoftwareconsulting.com' style='color:white; font-weight:bold;' target='_blank'>Enigma Software Consulting.</a>";
 			var speed = 50;
 
@@ -147,6 +147,7 @@
 					const hidden = document.querySelector('.about-hidden');
 					if (hidden && hidden.dataset.revealed !== '1') {
 						hidden.dataset.revealed = '1';
+						document.getElementById('aboutText').classList.remove('typing');
 						hidden.style.display = 'block';
 						hidden.style.opacity = 0;
 						hidden.style.transition = 'opacity 400ms ease';
@@ -155,50 +156,44 @@
 				}
 			}
 
+			var ll = document.getElementById('lastLogin');
+			if (ll) ll.textContent = new Date().toString().slice(0, 24);
 			typeWriter();
 		};
      </script>
 	 
 	<div class="bg">
-		<canvas class="webgl">
-		</canvas>
+		<canvas class="webgl"></canvas>
 		<div class="about">
-			<div class="container-fluid row" ></div>
-			<div class="row" id="about" style=" height: auto; overflow: hidden;">
-				<div class="fill col-10" style="margin-bottom:8%;">
-					<div class="row align-items-center" style="margin-bottom:7%;">
-						<div class="col-1">
-						</div>
-						<div class="col-10">
-							<div class="about-cont" >
-								<p class="bottom-margin" id="aboutText">genesisbarrios:~$ cd genesisbarrios/About </p>
-								<br>
-								<div class="about-hidden" style="display: none;">
-								<p class="bottom-margin" id="aboutText2">Hello! My name is Genesis Barrios. I'm a Full Stack Software Engineer based in Miami, Florida. 🌴 </p>
-								<p class="bottom-margin white">I got my Bachelor's of Science in Computer Science in 2020 from Florida International University, and I worked for 6 years as a Full Stack Software Engineer at Assurant, where I built and supported the SMS and Billing applications in the Azure cloud as well as creating new applications that sped up many processes.</p>
-								<p class="bottom-margin white">I've worked with various technologies including Javascript, Typescript, Tailwind, React, Next.js Node.js, MongoDB, Supabase, SQL, MySQL, MicrosoftSQL, Tomcat, Java, C#, .NET, and Web GL(Babylon.js, three.js).</p>
-								<p class="bottom-margin white">I'm also an Artist, Music Producer, and Audio Engineer, dedicating practically my whole life since 8 years old to learning everything I can about music. </p>
-								<p class="bottom-margin white">I'm currently building my Digital Marketing Agency <a href='https://www.enigma-labs.com' style='font-weight:bold;' target='_blank'>Enigma Labs</a>- offering Web Development, Branding & Marketing, Music Production, and Audio Engineering.</p>
-								</div>
-							</div>
-						</div>
-						<div class="col-1">
-						</div>
+			<div class="terminal" id="about">
+				<div class="terminal-bar">
+					<span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
+					<span class="terminal-title">genesisbarrios — -zsh — 80×24</span>
+				</div>
+				<div class="terminal-body about-cont">
+					<p class="term-line"><span class="term-dim">Last login: <span id="lastLogin"></span> on ttys001</span></p>
+					<p class="bottom-margin typing" id="aboutText">genesisbarrios:~$</p>
+					<div class="about-hidden" style="display: none;">
+						<p class="bottom-margin" id="aboutText2">Hello! My name is Genesis Barrios. I'm a Full Stack Software Engineer based in Miami, Florida. 🌴 </p>
+						<p class="bottom-margin white">I got my Bachelor's of Science in Computer Science in 2020 from Florida International University, and I worked for 6 years as a Full Stack Software Engineer at Assurant, where I built and supported the SMS and Billing applications in the Azure cloud as well as creating new applications that sped up many processes.</p>
+						<p class="bottom-margin white">I've worked with various technologies including Javascript, Typescript, Tailwind, React, Next.js Node.js, MongoDB, Supabase, SQL, MySQL, MicrosoftSQL, Tomcat, Java, C#, .NET, and Web GL(Babylon.js, three.js).</p>
+						<p class="bottom-margin white">I'm also an Artist, Music Producer, and Audio Engineer, dedicating practically my whole life since 8 years old to learning everything I can about music. </p>
+						<p class="bottom-margin white">I'm currently building my Digital Marketing Agency <a href='https://www.enigma-labs.com' style='font-weight:bold;' target='_blank'>Enigma Labs</a>- offering Web Development, Branding & Marketing, Music Production, and Audio Engineering.</p>
+						<p class="term-line">genesisbarrios:~/About$ <span class="cursor"></span></p>
 					</div>
 				</div>
-				<div class="col-xs-1 sidebar">
-					<ul>
-						<li><a href="#" id="about"><i class="fas fa-2x fa-arrow-up"></i></a></li>
-						<li><a href="https://github.com/genesisbarrios" target="_blank"><i class="fab fa-2x fa-github"></i></a></li>
-						<li><a href="https://www.linkedin.com/in/genesis-barrios" target="_blank"><i class="fab fa-2x fa-linkedin"></i></a></li>
-						<li><a href="mailto:genesisbarriosdev@gmail.com"><i class="fas fa-2x fa-envelope"></i></a></li>
-						<li><a href="/Genesis-Barrios-Resume.pdf" download="Genesis-Barrios-Resume.pdf" title="Download resume" aria-label="Download resume"><i class="fas fa-2x fa-file-alt"></i></a></li>
-					<ul>
-				</div>
 			</div>
-			<div class="container-fluid row" style="height:15%;"></div>
-			
 		</div>
+		<div class="sidebar">
+			<ul>
+				<li><a href="#" id="about"><i class="fas fa-2x fa-arrow-up"></i></a></li>
+				<li><a href="https://github.com/genesisbarrios" target="_blank"><i class="fab fa-2x fa-github"></i></a></li>
+				<li><a href="https://www.linkedin.com/in/genesis-barrios" target="_blank"><i class="fab fa-2x fa-linkedin"></i></a></li>
+				<li><a href="mailto:genesisbarriosdev@gmail.com"><i class="fas fa-2x fa-envelope"></i></a></li>
+				<li><a href="/Genesis-Barrios-Resume.pdf" download="Genesis-Barrios-Resume.pdf" title="Download resume" aria-label="Download resume"><i class="fas fa-2x fa-file-alt"></i></a></li>
+			</ul>
+		</div>
+	</div>
 
 
 	<h1 id="projectsTitle">Projects</h1>
