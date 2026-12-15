@@ -72,6 +72,21 @@ body{
         0 0 40px rgba(0, 134, 7, 0.12);
 }
 
+/* Closing animation (interactive prompt): shrink and fade like a window closing */
+.terminal{
+    transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.45s ease;
+    transform-origin: center;
+}
+.terminal.closed{
+    transform: scale(0.55) translateY(30px);
+    opacity: 0;
+    pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce){
+    .terminal{ transition: opacity 0.2s linear; }
+    .terminal.closed{ transform: none; }
+}
+
 .terminal-bar{
     position: relative;
     flex: 0 0 auto;

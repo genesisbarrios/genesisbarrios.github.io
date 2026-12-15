@@ -416,52 +416,67 @@
 	</footer>
 	<script>
 		// Interactive prompt: once the about text is shown, any key "types" the
-		// next characters of a hard-coded command; Enter runs it and scrolls to Projects.
+		// next characters of a hard-coded command. When the line is complete, any
+		// key (or Enter at any point) closes the window and scrolls to Projects.
+		// Scrolling back up to the hero reopens the window with a fresh prompt.
 		(function () {
 			var CMD = "cd ../projects";
 			var CHARS_PER_KEY = 2; // 14 chars -> 7 key presses to finish the command
-			var typed = 0, ran = false;
+			var CLOSE_MS = 450;    // keep in sync with the .terminal transition in style.css
+			var typed = 0, ran = false, leaving = false;
+			var terminal = document.querySelector('.terminal');
 
 			function ready() {
 				var hidden = document.querySelector('.about-hidden');
 				if (!hidden || hidden.dataset.revealed !== '1') return false;
-				var r = document.querySelector('.terminal').getBoundingClientRect();
+				var r = terminal.getBoundingClientRect();
 				return r.bottom > 0 && r.top < window.innerHeight; // terminal on screen
 			}
 			function render() { document.getElementById('cmdInput').textContent = CMD.slice(0, typed); }
-			function run() {
+			function run(delay) {
 				ran = true;
-				var cursor = document.querySelector('#cmdLine .cursor');
-				if (cursor) cursor.remove();
-				var next = document.createElement('p');
-				next.className = 'term-line';
-				next.innerHTML = 'genesisbarrios:~/projects$ <span class="cursor"></span>';
-				document.getElementById('cmdLine').after(next);
-				var body = document.querySelector('.terminal-body');
-				body.scrollTop = body.scrollHeight;
+				leaving = true;
 				setTimeout(function () {
-					document.getElementById('projectsTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
-				}, 350);
+					terminal.classList.add('closed');
+					setTimeout(function () {
+						document.getElementById('projectsTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+					}, CLOSE_MS);
+				}, delay);
+			}
+			function reopen() {
+				typed = 0;
+				ran = false;
+				render();
+				terminal.classList.remove('closed');
+			}
+
+			// Reopen once the visitor has left the hero and scrolled back to it.
+			if ('IntersectionObserver' in window) {
+				new IntersectionObserver(function (entries) {
+					var e = entries[0];
+					if (!e.isIntersecting) { leaving = false; return; }
+					if (ran && !leaving && e.intersectionRatio >= 0.3) reopen();
+				}, { threshold: [0, 0.3] }).observe(document.querySelector('.bg'));
 			}
 
 			document.addEventListener('keydown', function (e) {
 				if (ran || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
 				if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], a, button')) return;
 				if (!ready()) return;
+				var printable = e.key.length === 1;
+				if (e.key !== 'Enter' && !printable) return; // ignore Shift, arrows, Tab, etc.
+				e.preventDefault(); // e.g. stop Space from scrolling the page
+
+				if (typed >= CMD.length) { run(0); return; } // line complete: any key runs it
 				if (e.key === 'Enter') {
-					e.preventDefault();
-					if (typed === 0) return; // nothing typed yet
-					typed = CMD.length;
+					if (typed === 0) return;   // nothing typed yet
+					typed = CMD.length;        // fill in the rest, let it show, then run
 					render();
-					run();
+					run(250);
 					return;
 				}
-				if (e.key.length !== 1) return; // ignore Shift, arrows, Tab, etc.
-				e.preventDefault(); // e.g. stop Space from scrolling the page
-				if (typed < CMD.length) {
-					typed = Math.min(CMD.length, typed + CHARS_PER_KEY);
-					render();
-				}
+				typed = Math.min(CMD.length, typed + CHARS_PER_KEY);
+				render();
 			});
 		})();
 	</script>
