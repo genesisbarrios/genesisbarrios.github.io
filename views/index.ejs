@@ -188,7 +188,7 @@
 						<p class="bottom-margin white">I've worked with various technologies including Javascript, Typescript, Tailwind, React, Next.js Node.js, MongoDB, Supabase, SQL, MySQL, MicrosoftSQL, Tomcat, Java, C#, .NET, and Web GL(Babylon.js, three.js).</p>
 						<p class="bottom-margin white">I'm also an Artist, Music Producer, and Audio Engineer, dedicating practically my whole life since 8 years old to learning everything I can about music. </p>
 						<p class="bottom-margin white">I'm currently building my Digital Marketing Agency <a href='https://www.enigma-labs.com' style='font-weight:bold;' target='_blank'>Enigma Labs</a>- offering Web Development, Branding & Marketing, Music Production, and Audio Engineering.</p>
-						<p class="term-line">genesisbarrios:~/About$ <span class="cursor"></span></p>
+						<p class="term-line" id="cmdLine">genesisbarrios:~/About$ <span id="cmdInput"></span><span class="cursor"></span></p>
 					</div>
 				</div>
 			</div>
@@ -414,5 +414,56 @@
 	<footer class="page-footer font-small">
 		<div class="footer-copyright text-center py-3"> © Copyright 2022. Designed and Developed by Genesis Barrios </div>
 	</footer>
+	<script>
+		// Interactive prompt: once the about text is shown, any key "types" the
+		// next characters of a hard-coded command; Enter runs it and scrolls to Projects.
+		(function () {
+			var CMD = "cd ../projects";
+			var CHARS_PER_KEY = 2; // 14 chars -> 7 key presses to finish the command
+			var typed = 0, ran = false;
+
+			function ready() {
+				var hidden = document.querySelector('.about-hidden');
+				if (!hidden || hidden.dataset.revealed !== '1') return false;
+				var r = document.querySelector('.terminal').getBoundingClientRect();
+				return r.bottom > 0 && r.top < window.innerHeight; // terminal on screen
+			}
+			function render() { document.getElementById('cmdInput').textContent = CMD.slice(0, typed); }
+			function run() {
+				ran = true;
+				var cursor = document.querySelector('#cmdLine .cursor');
+				if (cursor) cursor.remove();
+				var next = document.createElement('p');
+				next.className = 'term-line';
+				next.innerHTML = 'genesisbarrios:~/projects$ <span class="cursor"></span>';
+				document.getElementById('cmdLine').after(next);
+				var body = document.querySelector('.terminal-body');
+				body.scrollTop = body.scrollHeight;
+				setTimeout(function () {
+					document.getElementById('projectsTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+				}, 350);
+			}
+
+			document.addEventListener('keydown', function (e) {
+				if (ran || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+				if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], a, button')) return;
+				if (!ready()) return;
+				if (e.key === 'Enter') {
+					e.preventDefault();
+					if (typed === 0) return; // nothing typed yet
+					typed = CMD.length;
+					render();
+					run();
+					return;
+				}
+				if (e.key.length !== 1) return; // ignore Shift, arrows, Tab, etc.
+				e.preventDefault(); // e.g. stop Space from scrolling the page
+				if (typed < CMD.length) {
+					typed = Math.min(CMD.length, typed + CHARS_PER_KEY);
+					render();
+				}
+			});
+		})();
+	</script>
 </body>
 </html>
