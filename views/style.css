@@ -312,6 +312,18 @@ footer{
     color:white;
 }
 
+/* First project sits right under the title instead of centered in a full-height section */
+#projectsTitle + .projects{
+    height: auto;
+    min-height: 0;
+}
+#projectsTitle + .projects .project{
+    margin-top: 75px; /* ~half the old gap (166px -> 83px incl. the title's margin) */
+}
+@media only screen and (max-width: 600px){
+    #projectsTitle + .projects .project{ margin-top: 22px; } /* 59px -> ~30px */
+}
+
 .view-button{
     text-align:center;
 }
