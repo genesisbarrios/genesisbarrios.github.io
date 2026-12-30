@@ -146,6 +146,11 @@ body{
     margin: 0 0 10px;
 }
 
+.cmd-hint{
+    color: #8a8a8a;
+    margin-left: 0.4em;
+    font-style: italic;
+}
 .term-dim{
     color: rgba(211, 210, 210, 0.55);
 }

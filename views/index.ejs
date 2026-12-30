@@ -188,7 +188,7 @@
 						<p class="bottom-margin white">I've worked with various technologies including Javascript, Typescript, Tailwind, React, Next.js Node.js, MongoDB, Supabase, SQL, MySQL, MicrosoftSQL, Tomcat, Java, C#, .NET, and Web GL(Babylon.js, three.js).</p>
 						<p class="bottom-margin white">I'm also an Artist, Music Producer, and Audio Engineer, dedicating practically my whole life since 8 years old to learning everything I can about music. </p>
 						<p class="bottom-margin white">I'm currently building my Digital Marketing Agency <a href='https://www.enigma-labs.com' style='font-weight:bold;' target='_blank'>Enigma Labs</a>- offering Web Development, Branding & Marketing, Music Production, and Audio Engineering.</p>
-						<p class="term-line" id="cmdLine">genesisbarrios:~/About$ <span id="cmdInput"></span><span class="cursor"></span></p>
+						<p class="term-line" id="cmdLine">genesisbarrios:~/About$ <span id="cmdInput"></span><span class="cursor"></span><span id="cmdHint" class="cmd-hint">type here</span></p>
 					</div>
 				</div>
 			</div>
@@ -432,7 +432,14 @@
 				var r = terminal.getBoundingClientRect();
 				return r.bottom > 0 && r.top < window.innerHeight; // terminal on screen
 			}
-			function render() { document.getElementById('cmdInput').textContent = CMD.slice(0, typed); }
+			var touch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+			var hint = document.getElementById('cmdHint');
+			if (touch) hint.textContent = 'tap here';
+			var auto = null;
+			function render() {
+				document.getElementById('cmdInput').textContent = CMD.slice(0, typed);
+				hint.style.display = typed === 0 ? '' : 'none';
+			}
 			function run(delay) {
 				ran = true;
 				leaving = true;
@@ -444,6 +451,8 @@
 				}, delay);
 			}
 			function reopen() {
+				clearInterval(auto);
+				auto = null;
 				typed = 0;
 				ran = false;
 				render();
@@ -459,8 +468,19 @@
 				}, { threshold: [0, 0.3] }).observe(document.querySelector('.bg'));
 			}
 
+			// Phones have no keyboard: a tap on the terminal types the command out, then runs it.
+			terminal.addEventListener('click', function (e) {
+				if (ran || auto || (e.target.closest && e.target.closest('a, button'))) return;
+				if (!ready()) return;
+				auto = setInterval(function () {
+					typed = Math.min(CMD.length, typed + 1);
+					render();
+					if (typed >= CMD.length) { clearInterval(auto); auto = null; run(350); }
+				}, 70);
+			});
+
 			document.addEventListener('keydown', function (e) {
-				if (ran || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+				if (ran || auto || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
 				if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], a, button')) return;
 				if (!ready()) return;
 				var printable = e.key.length === 1;
